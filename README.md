@@ -10,7 +10,7 @@ hosts Windows, impressoras, switches, DVRs e IoT na mesma rede.
 ![license](https://img.shields.io/badge/license-Apache%202.0-blue)
 ![python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![windows](https://img.shields.io/badge/platform-Windows-lightgrey)
-[![latest](https://img.shields.io/github/v/release/SEU-USUARIO/fms247?label=download)](https://github.com/SEU-USUARIO/fms247/releases/latest)
+[![latest](https://img.shields.io/github/v/release/guilherme-bz/Fms247?label=download)](https://github.com/guilherme-bz/Fms247/releases/latest)
 
 > **Status**: v1.1.x — primeira série pública. Usado em produção desde 2026.
 > Ver [CHANGELOG.md](CHANGELOG.md) pro histórico de desenvolvimento.
@@ -22,7 +22,7 @@ hosts Windows, impressoras, switches, DVRs e IoT na mesma rede.
 Para quem só quer **usar** o Fms247, baixe os instaladores prontos da página
 de releases — eles são standalone (incluem Python, nssm, tudo):
 
-### [👉 Baixar última versão (GitHub Releases)](https://github.com/SEU-USUARIO/fms247/releases/latest)
+### [👉 Baixar última versão (GitHub Releases)](https://github.com/guilherme-bz/Fms247/releases/latest)
 
 **No servidor** (1 máquina Windows que fica no ar 24/7):
 1. Baixa `Fms247-vX.Y.Z-Setup.exe` (~35 MB)
@@ -41,7 +41,7 @@ ping/WMI automaticamente após o primeiro scan.
 Cada release traz os hashes SHA256 dos `.exe`. Compare com o seu download:
 
 ```powershell
-Get-FileHash .\Fms247-v1.1.9-Setup.exe -Algorithm SHA256
+Get-FileHash .\Fms247-v1.1.14-Setup.exe -Algorithm SHA256
 ```
 
 ---
@@ -72,6 +72,7 @@ Get-FileHash .\Fms247-v1.1.9-Setup.exe -Algorithm SHA256
 - Etiquetas com QR code (4 formatos incluindo A4 grid 3×8 com guias de corte)
 - Modo escuro/claro
 - Aba Agentes, Credenciais (DPAPI), Descoberta, Config
+- **Dashboard trilíngue** (PT/EN/ES)
 
 **Operação**
 - Zero dependências pesadas: `fastapi`, `uvicorn`, `bcrypt`, `wmi`, `pywin32`,
@@ -84,13 +85,6 @@ Get-FileHash .\Fms247-v1.1.9-Setup.exe -Algorithm SHA256
 
 ## Screenshots
 
-<!--
-Adicionar quando possível:
-docs/screenshots/overview.png     - Dashboard principal com KPIs e cards
-docs/screenshots/host-detail.png  - Página de detalhe de um host
-docs/screenshots/crash.png        - Card "Último travamento detectado"
-docs/screenshots/labels.png       - Aba de etiquetas com preview
--->
 _(screenshots em `docs/screenshots/` — contribua uma do seu deploy!)_
 
 ---
@@ -130,8 +124,8 @@ Só se você quer **modificar** o Fms247 ou auditar antes de rodar.
 Requer Windows + Python 3.11+ + [Inno Setup 6](https://jrsoftware.org/isdl.php).
 
 ```cmd
-git clone https://github.com/SEU-USUARIO/fms247.git
-cd fms247\server
+git clone https://github.com/guilherme-bz/Fms247.git
+cd Fms247\server
 build.bat
 ```
 
@@ -162,7 +156,7 @@ reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System /v LocalA
 | Windows (servidor) | Server 2019 / Win10 20H2 | Serviço via NSSM |
 | Windows (agentes) | 10 / Server 2016 | Precisa Python no PATH |
 | Rede | LAN plana ou roteada | Agentes precisam alcançar `http://server:9100` |
-| Portas | 9100/TCP (painel), 135/TCP (WMI opcional) | |
+| Portas | 9100/TCP (painel), 135/TCP (WMI opcional), 9101/UDP (discovery) | |
 
 ---
 
@@ -184,14 +178,13 @@ O Fms247 é mantido no tempo livre e usado em algumas indústrias em produção.
 Se ele te poupou dinheiro em licenças de monitoramento ou economizou horas
 do seu time de TI, considere apoiar:
 
-- **[❤️ GitHub Sponsors](https://github.com/sponsors/SEU-USUARIO)** — doação
-  recorrente ou única, GitHub faz matching de até $5k no primeiro ano
-- **[☕ Ko-fi](https://ko-fi.com/SEU-SLUG)** — one-time, aceita cartão
+- **[☕ Ko-fi](https://ko-fi.com/guilhermedj)** — one-time, aceita cartão
+- **[☕ Buy Me a Coffee](https://buymeacoffee.com/guilhermedj)** — one-time ou mensal
 - **PIX** (Brasil): escaneie o QR em [docs/DONATE.md](docs/DONATE.md)
-- **[PayPal](https://paypal.me/SEU-USUARIO)** — doação internacional
 
-Empresas que usam em produção: considere contratar [suporte comercial](mailto:contato@seu-site.com)
-ou patrocinar features específicas que você precisa.
+Empresas que usam em produção: considere abrir uma issue com label
+`enterprise-support` em [GitHub Issues](https://github.com/guilherme-bz/Fms247/issues)
+pra suporte pago, features customizadas ou treinamento.
 
 **Outras formas de ajudar sem custo:**
 - ⭐ Dê uma estrela no repositório (ajuda muito o alcance)
@@ -205,7 +198,7 @@ ou patrocinar features específicas que você precisa.
 
 Ideias no backlog (ordem indefinida):
 
-- [ ] Internacionalização (PT/EN/ES) do instalador + dashboard
+- [x] Internacionalização (PT/EN/ES) do instalador + dashboard
 - [ ] Notificações (email/webhook/Telegram) em alertas críticos
 - [ ] Autenticação via LDAP (hoje só usuário local)
 - [ ] API pública documentada (OpenAPI/Swagger)
@@ -213,6 +206,7 @@ Ideias no backlog (ordem indefinida):
 - [ ] Linux agents (parcialmente possível — psutil funciona)
 - [ ] Multi-tenant (hoje single-org)
 - [ ] Plugins / webhooks de scan customizado
+- [ ] Code-signing certificate (parar o SmartScreen)
 
 Abra uma issue se quiser trabalhar em algo!
 
