@@ -77,3 +77,11 @@ config.local.ini
 #
 # Se voce fizer fork e usar logo propria, substitua esses arquivos - nao
 # precisa add ao .gitignore porque devem ficar versionados.
+
+# Personal helper scripts (never commit)
+aplicar-traducao.bat
+continuar-push.bat
+primeiro-push.bat
+limpar-artefatos.bat
+fms247-en-translation.zip
+*.zip
