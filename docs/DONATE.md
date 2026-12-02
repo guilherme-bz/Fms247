@@ -6,12 +6,12 @@ Thanks for considering supporting the project! Fms247 is built on nights and wee
 
 ## 🇧🇷 PIX (Brasil)
 
-Jeito mais rápido pra brasileiros — chave aleatória, 0% taxa, cai direto.
+Jeito mais rápido pra brasileiros — 0% taxa, cai direto na conta.
 
-**Chave Pix (aleatória):**
+**Chave Pix (email):**
 
 ```
-426cd05d-09c1-49a2-ab66-eac05a4ace30
+guilhermebarboza@outlook.com
 ```
 
 **Beneficiário:** GUILHERME BARBOZA · Porto União · Banco Inter
@@ -19,13 +19,13 @@ Jeito mais rápido pra brasileiros — chave aleatória, 0% taxa, cai direto.
 ### QR Code
 
 <p align="center">
-  <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=00020126580014BR.GOV.BCB.PIX0136426cd05d-09c1-49a2-ab66-eac05a4ace305204000053039865802BR5917GUILHERME%20BARBOZA6011PORTO%20UNIAO62100506FMS2476304DE6A" alt="QR Code Pix - Fms247" width="300" />
+  <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=00020126500014BR.GOV.BCB.PIX0128guilhermebarboza%40outlook.com5204000053039865802BR5917GUILHERME%20BARBOZA6011PORTO%20UNIAO62100506FMS2476304FF00" alt="QR Code Pix - Fms247" width="300" />
 </p>
 
 ### Copia-e-cola
 
 ```
-00020126580014BR.GOV.BCB.PIX0136426cd05d-09c1-49a2-ab66-eac05a4ace305204000053039865802BR5917GUILHERME BARBOZA6011PORTO UNIAO62100506FMS2476304DE6A
+00020126500014BR.GOV.BCB.PIX0128guilhermebarboza@outlook.com5204000053039865802BR5917GUILHERME BARBOZA6011PORTO UNIAO62100506FMS2476304FF00
 ```
 
 Cola no app do seu banco (Pix → Pix Copia e Cola) e escolhe o valor que quiser.
