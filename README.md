@@ -22,7 +22,7 @@ hosts Windows, impressoras, switches, DVRs e IoT na mesma rede.
 Para quem só quer **usar** o Fms247, baixe os instaladores prontos da página
 de releases — eles são standalone (incluem Python, nssm, tudo):
 
-### [👉 Baixar última versão (GitHub Releases)](https://github.com/guilherme-bz/Fms247/releases/latest)
+<p align="center">  <a href="https://github.com/guilherme-bz/Fms247/releases/latest/download/Fms247-Setup.exe">    <img src="https://img.shields.io/badge/⬇️%20Download%20Server-Latest-brightgreen?style=for-the-badge" alt="Download server installer" />  </a>  <a href="https://github.com/guilherme-bz/Fms247/releases/latest/download/Fms247-Agent-Setup.exe">    <img src="https://img.shields.io/badge/⬇️%20Download%20Agent-Latest-blue?style=for-the-badge" alt="Download agent installer" />  </a></p>Clicou e começou o download direto. Também disponível em [GitHub Releases](https://github.com/guilherme-bz/Fms247/releases/latest) pra ver histórico de versões e SHA256.
 
 **No servidor** (1 máquina Windows que fica no ar 24/7):
 1. Baixa `Fms247-vX.Y.Z-Setup.exe` (~35 MB)
