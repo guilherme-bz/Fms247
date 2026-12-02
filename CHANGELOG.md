@@ -1,61 +1,78 @@
 # Changelog — Fms247
 
-Todas as mudanças notáveis deste projeto serão documentadas aqui.
+All notable changes to this project are documented here.
 
-Formato baseado em [Keep a Changelog](https://keepachangelog.com/).
-Este projeto segue [Semantic Versioning](https://semver.org/).
+Format based on [Keep a Changelog](https://keepachangelog.com/).
+This project follows [Semantic Versioning](https://semver.org/).
+
+> **Note on language:** Starting at v1.1.15 this changelog is written in
+> English. Entries from v1.0.0 up to v1.1.14 are preserved in Portuguese
+> below, under the "Historical entries" section, to keep the project's
+> history intact.
 
 ## [1.1.15] - 2026-12-02
 
-### Adicionado — Downloads estáveis em `/releases/latest/download/`
+### Added — Stable downloads at `/releases/latest/download/`
 
-Workflow do GitHub Actions (`.github/workflows/release.yml`) agora gera
-cópias adicionais dos installers com nomes **sem número de versão**,
-ao lado dos versionados tradicionais:
+The GitHub Actions workflow (`.github/workflows/release.yml`) now generates
+extra copies of the installers with names **without the version number**,
+alongside the traditional versioned ones:
 
-- `Fms247-Setup.exe` (cópia de `Fms247-v1.1.15-Setup.exe`)
-- `Fms247-Agent-Setup.exe` (cópia de `Fms247-Agent-v1.9.1-Setup.exe`)
+- `Fms247-Setup.exe` (a copy of `Fms247-vX.Y.Z-Setup.exe`)
+- `Fms247-Agent-Setup.exe` (a copy of `Fms247-Agent-vX.Y.Z-Setup.exe`)
 
-Isso permite links de download **permanentes** que apontam sempre
-pra última versão, sem precisar atualizar o README a cada release:
+This enables **permanent** download links that always point to the
+latest release, with no need to update the README on every release:
 
 ```
 https://github.com/guilherme-bz/Fms247/releases/latest/download/Fms247-Setup.exe
 https://github.com/guilherme-bz/Fms247/releases/latest/download/Fms247-Agent-Setup.exe
 ```
 
-### Alterado — README com botões de download direto
+The workflow also accepts the `release: published` and `workflow_dispatch`
+events, so releases created through the GitHub web UI also trigger builds
+(not only `git push --tags`).
 
-README atualizado com **2 botões de badge** que baixam os installers
-imediatamente ao clicar, sem passar pela página do release intermediária.
-Também corrigidos placeholders antigos (`SEU-USUARIO` → `guilherme-bz`).
+### Changed — README with direct download buttons, translated to English
+
+The README now uses **2 big badge buttons** that start the download
+immediately on click, without going through the release page. Legacy
+placeholders fixed (`SEU-USUARIO` → `guilherme-bz`). The main README is
+now in English; a Portuguese version lives at `README.pt-BR.md`.
+Other project documents (BUILD, CONTRIBUTING, SECURITY, NOTICE) are
+translated to English too.
 
 ---
 
 ## [1.1.14] - 2026-12-02
 
-### Adicionado — atalhos opcionais (Desktop + Quick Launch)
+### Added — optional shortcuts (Desktop + Quick Launch)
 
-Nova seção `[Tasks]` no `installer.iss`. Durante o Setup, página
-"Select Additional Tasks" mostra 2 checkboxes:
+New `[Tasks]` section in `installer.iss`. During Setup, the
+"Select Additional Tasks" page shows 2 checkboxes:
 
-- **"Criar atalho na área de trabalho"** (marcado por default) —
-  cria `Desktop\Fms247 Dashboard.lnk` apontando pra http://localhost:9100,
-  com ícone do emblema. Aparece pra todos os usuários da máquina (atalho
-  em `{autodesktop}`, não em `{userdesktop}`).
+- **"Create a desktop shortcut"** (checked by default) —
+  creates `Desktop\Fms247 Dashboard.lnk` pointing to http://localhost:9100,
+  with the emblem icon. Shown to every user of the machine (shortcut
+  under `{autodesktop}`, not `{userdesktop}`).
 
-- **"Criar atalho na barra de inicialização rápida"** (desmarcado por
-  default) — cria em `%APPDATA%\Microsoft\Internet Explorer\Quick Launch\`
-  para quem ainda usa a Quick Launch bar no Windows.
+- **"Create a Quick Launch shortcut"** (unchecked by default) —
+  creates it at `%APPDATA%\Microsoft\Internet Explorer\Quick Launch\`
+  for users still using the Windows Quick Launch bar.
 
-Menu Iniciar (grupo "Fms247") continua com os 6 atalhos existentes
-(Dashboard, Pasta de dados, Pasta do programa, Diagnóstico, Recuperar
-serviço, Desinstalar) — esses não dependem de checkbox, são padrão.
+The Start Menu (group "Fms247") still has the 6 existing shortcuts
+(Dashboard, Data folder, Program folder, Diagnostic, Recover service,
+Uninstall) — these don't depend on a checkbox, they're always created.
 
-3 novas CustomMessages (`AdditionalIcons`, `CreateDesktopIcon`,
-`CreateQuickLaunch`) em PT/EN/ES.
+3 new CustomMessages (`AdditionalIcons`, `CreateDesktopIcon`,
+`CreateQuickLaunch`) in EN/PT/ES.
 
 ---
+
+# Historical entries (Portuguese)
+
+As entradas abaixo são do período em que o changelog era mantido apenas
+em português. Mantidas verbatim para preservar o histórico do projeto.
 
 ## [1.1.13] - 2026-12-02
 

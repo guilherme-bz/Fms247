@@ -1,183 +1,184 @@
 # Build & Deploy — Fms247
 
-Instruções detalhadas para gerar os instaladores e colocar em produção.
+Detailed instructions to generate the installers and push to production.
 
-## Pré-requisitos
+## Prerequisites
 
-### Na máquina que vai **buildar** os instaladores
+### On the machine that will **build** the installers
 
-- Windows (qualquer versão 10/11/Server 2019+)
-- Python 3.11 ou mais novo (pra rodar PyInstaller no build do agente)
-- Inno Setup 6 (pra gerar o `.exe` — https://jrsoftware.org/isdl.php)
-- Pacotes: `pip install -r agent/requirements.txt` (inclui `pyinstaller`)
+- Windows (any version 10/11/Server 2019+)
+- Python 3.11 or newer (to run PyInstaller on the agent build)
+- Inno Setup 6 (to generate the `.exe` — https://jrsoftware.org/isdl.php)
+- Packages: `pip install -r agent/requirements.txt` (includes `pyinstaller`)
 
-### Nos destinos (servidor e workstations que vão rodar o Fms247)
+### On the target machines (server and workstations running Fms247)
 
 - Windows 10/11/Server 2019+
-- **NENHUM pré-requisito externo** — o Setup.exe inclui tudo:
-  - `nssm.exe` 2.24 x64 (em `server/assets/nssm.exe` e `agent/assets/nssm.exe`)
-  - **Python 3.13.1 Windows installer bundled** (em `server/assets/python-installer.exe`)
-    - O instalador do Fms247 detecta Python 3.11+ no sistema primeiro
-    - Se não achar, instala o Python bundled em modo silencioso (sem mexer no PATH)
-    - Suporta Python 3.11, 3.12, 3.13, 3.14 — usa o que estiver disponível
+- **NO external prerequisites** — the Setup.exe bundles everything:
+  - `nssm.exe` 2.24 x64 (in `server/assets/nssm.exe` and `agent/assets/nssm.exe`)
+  - **Bundled Python 3.13.1 Windows installer** (in `server/assets/python-installer.exe`)
+    - The Fms247 installer detects any existing Python 3.11+ first
+    - If none is found, it installs the bundled Python silently (without touching PATH)
+    - Supports Python 3.11, 3.12, 3.13, 3.14 — uses whichever is available
 
-### Arquivos opcionais em `server/assets/`
+### Optional files in `server/assets/`
 
 - `python-installer.exe` — Python 3.13.x Windows installer (~27 MB).
-  - Baixar de: https://www.python.org/ftp/python/3.13.1/python-3.13.1-amd64.exe
-  - Renomear para `python-installer.exe` e colocar em `server/assets/`
-  - Se omitir, o Setup.exe fica ~5 MB mas exige Python 3.11+ pré-instalado
-  - Se incluir, Setup.exe fica ~35 MB mas é totalmente standalone
+  - Download from: https://www.python.org/ftp/python/3.13.1/python-3.13.1-amd64.exe
+  - Rename to `python-installer.exe` and place in `server/assets/`
+  - If omitted, the Setup.exe is ~5 MB but requires Python 3.11+ preinstalled
+  - If included, the Setup.exe is ~35 MB but fully standalone
 
-## Passo 1 — Preparar o Python para o build
+## Step 1 — Prepare Python for the build
 
-Qualquer Python 3.11+ na máquina de build serve (para rodar PyInstaller).
-Não é necessário instalar em path específico — `py -3` ou `python` basta.
+Any Python 3.11+ on the build machine will do (to run PyInstaller).
+No specific install path is required — `py -3` or `python` is enough.
 
-## Passo 2 — Buildar o servidor
+## Step 2 — Build the server
 
-Na pasta `server/`:
+Inside the `server/` folder:
 
 ```batch
 build.bat
 ```
 
-Isso chama o Inno Setup e gera:
+This invokes Inno Setup and produces:
 
 ```
-server/output/Fms247-v0.1.1-Setup.exe
+server/output/Fms247-vX.Y.Z-Setup.exe
 ```
 
-## Passo 3 — Instalar o servidor no servidor local
+## Step 3 — Install the server on the local server
 
-Clique direito no `.exe` → **Executar como administrador**.
+Right-click the `.exe` → **Run as administrator**.
 
-O instalador faz tudo sozinho:
+The installer does everything on its own:
 
-1. Copia o código Python para `C:\Program Files\Fms247\`
-2. Cria a pasta `C:\ProgramData\Fms247\` (banco + logs + pacotes do agente)
-3. Instala as dependências Python (`pip install -r requirements.txt`)
-4. Libera firewall TCP 9100 inbound
-5. Registra o serviço Windows `Fms247` via NSSM
-6. Inicia o serviço
-7. Abre o navegador em `http://localhost:9100`
+1. Copies the Python code to `C:\Program Files\Fms247\`
+2. Creates `C:\ProgramData\Fms247\` (database + logs + agent packages)
+3. Installs Python dependencies (`pip install -r requirements.txt`)
+4. Opens the firewall for TCP 9100 inbound
+5. Registers the `Fms247` Windows service via NSSM
+6. Starts the service
+7. Opens the browser at `http://localhost:9100`
 
-**Primeira tela** — assistente:
+**First screen** — wizard:
 
-- Criar usuário admin inicial (ex: `admin` + senha ≥6 chars)
+- Create the initial admin user (e.g., `admin` + password ≥ 6 chars)
 
-Depois de logar, ir em **Credenciais** e cadastrar:
+After logging in, go to **Credentials** and register:
 
-| Nome | Tipo | Usuário | Senha |
+| Name | Type | User | Password |
 |---|---|---|---|
-| `ad_bind` | ldap | `formato\suporte` | (senha real) |
-| `wmi_default` | windows | `formato\suporte` | (senha real) |
+| `ad_bind` | ldap | `domain\support` | (real password) |
+| `wmi_default` | windows | `domain\support` | (real password) |
 
-Em **Config**, conferir:
+In **Config**, double-check:
 
-- `subnets` = `192.168.1.0/24` (ou outras, separadas por vírgula)
+- `subnets` = `192.168.1.0/24` (or more, comma-separated)
 - `ad_enabled` = `1`
-- `ad_domain` = `dominio.local`
+- `ad_domain` = `your-domain.local`
 
-Voltar na aba **Overview** e clicar **Varrer** no topo direito. Em ~1 min a tabela de hosts preenche.
+Go back to **Overview** and click **Scan** on the top-right. In ~1 min the hosts table fills in.
 
-## Passo 4 — Buildar o agente (opcional)
+## Step 4 — Build the agent (optional)
 
-Na pasta `agent/`:
+Inside the `agent/` folder:
 
 ```batch
 build.bat
 ```
 
-Isso:
+This:
 
-1. Roda `build_exe.bat` — PyInstaller empacota `agent.py` + Python + deps em `dist/Fms247-Agent.exe` (one-file, ~15 MB)
-2. Roda o Inno Setup — gera `output/Fms247-Agent-v0.1.1-Setup.exe` (~17 MB)
+1. Runs `build_exe.bat` — PyInstaller packs `agent.py` + Python + deps into `dist/Fms247-Agent.exe` (one-file, ~15 MB)
+2. Runs Inno Setup — produces `output/Fms247-Agent-vX.Y.Z-Setup.exe` (~17 MB)
 
-## Passo 5 — Publicar o instalador do agente
+## Step 5 — Publish the agent installer
 
-Copie o instalador para o servidor local:
+Copy the installer to the server:
 
 ```powershell
-# Do computador de build:
-Copy-Item .\agente\output\Fms247-Agent-v0.1.1-Setup.exe `
-          -Destination \\servidor\c$\ProgramData\Fms247\agentes\
+# From the build machine:
+Copy-Item .\agent\output\Fms247-Agent-vX.Y.Z-Setup.exe `
+          -Destination \\server\c$\ProgramData\Fms247\agents\
 
-# No servidor local, criar o latest.txt pra ele saber qual é a versão atual:
-Set-Content -Path C:\ProgramData\Fms247\agentes\latest.txt -Value "0.1.1"
+# On the server, create latest.txt so it knows the current version:
+Set-Content -Path C:\ProgramData\Fms247\agents\latest.txt -Value "X.Y.Z"
 ```
 
-Agora o endpoint `http://servidor:9100/download/agente` redireciona pro `.exe` mais recente.
+Now the endpoint `http://server:9100/download/agent` redirects to the latest `.exe`.
 
-## Passo 6 — Distribuir o agente nas máquinas
+## Step 6 — Roll out the agent to end machines
 
-Abrir o dashboard, aba **Agentes**, copiar o link do instalador e mandar pros usuários por chat/e-mail:
+Open the dashboard → **Agents** tab, copy the installer link and send it to users by chat/email:
 
-> Instala o monitoramento da TI:
-> http://servidor:9100/download/agente
-> Clique direito → Executar como administrador
+> Install the IT monitoring agent:
+> http://server:9100/download/agent
+> Right-click → Run as administrator
 
-Como todos os usuários são admin local, a instalação roda em segundos. O agente aparece na aba Agentes em ~60 s.
+If all users are local admins, the install runs in seconds. The agent shows up in the Agents tab in ~60 s.
 
 ## Troubleshooting
 
-### "O servidor não inicia no servidor local"
+### "The server doesn't start on the local server"
 
 ```powershell
-# Ver o log do serviço
+# View the service log
 Get-Content C:\ProgramData\Fms247\logs\service-stderr.log -Tail 50
 
-# Testar manualmente:
+# Test manually:
 cd "C:\Program Files\Fms247"
 & "C:\Program Files\Python314\python.exe" app.py
 ```
 
-Erros comuns:
-- **Serviço entra em "pausa" com exit code 2** (NSSM: `ran for less than 1500 ms`) →
-  dependências foram parar no site-packages do usuário em vez do global, por causa
-  do PEP 668. Rode o `hotfix_servico_pausado.bat` que está em
-  `C:\Program Files\Fms247\`. A v0.1.1 já instala corretamente desde o início.
-- `ModuleNotFoundError` → rodou `pip install` como admin? Repete com a flag:
+Common errors:
+- **Service enters "paused" state with exit code 2** (NSSM: `ran for less than 1500 ms`) →
+  dependencies ended up in the user's site-packages instead of global, due to PEP 668.
+  Run the `hotfix_servico_pausado.bat` in `C:\Program Files\Fms247\`.
+  v1.1.11+ installs correctly from the start.
+- `ModuleNotFoundError` → did you run `pip install` as administrator? Retry with:
   `& "C:\Program Files\Python314\python.exe" -m pip install --break-system-packages -r requirements.txt`
-- Porta 9100 ocupada → mude em `config.ini` + regra de firewall + reinicie
+- Port 9100 already in use → change in `config.ini` + firewall rule + restart
 
-### "Varredura não acha hosts"
+### "Scan does not find hosts"
 
-- Firewall do Windows bloqueando ICMP de saída do servidor local → liberar
-- Hosts de destino bloqueando ICMP de entrada → `netsh advfirewall firewall add rule name="ICMPv4" protocol=icmpv4:8,any dir=in action=allow` (via GPO)
+- Local-server Windows Firewall blocking outbound ICMP → unblock
+- Target hosts blocking inbound ICMP → `netsh advfirewall firewall add rule name="ICMPv4" protocol=icmpv4:8,any dir=in action=allow` (via GPO)
 
-### "AD não popula hosts"
+### "AD does not populate hosts"
 
-- Credencial `ad_bind` não cadastrada ou errada
-- `formato\suporte` sem permissão de leitura no AD (raro — usuários de domínio normalmente têm)
-- Teste manual com `ldap3`:
+- `ad_bind` credential missing or wrong
+- `domain\support` has no read permission on AD (rare — domain users usually do)
+- Manual test with `ldap3`:
   ```powershell
-  & "C:\Program Files\Python314\python.exe" -c "from ldap3 import Server, Connection; c = Connection(Server('dominio.local'), user='suporte@dominio.local', password='SUA_SENHA', auto_bind=True); print('OK')"
+  & "C:\Program Files\Python314\python.exe" -c "from ldap3 import Server, Connection; c = Connection(Server('domain.local'), user='support@domain.local', password='YOUR_PASSWORD', auto_bind=True); print('OK')"
   ```
 
-### "WMI não coleta de nenhuma máquina"
+### "WMI collects nothing from any machine"
 
-- Credencial `wmi_default` errada ou firewall do cliente bloqueando DCOM (porta 135 + dinâmicas)
-- No cliente, verificar: `netsh advfirewall firewall show rule name="Windows Management Instrumentation (DCOM-In)"`
-- Se bloqueado, GPO: Computer Configuration → Policies → Windows Settings → Security Settings → Windows Defender Firewall → Rules → predefined "Windows Management Instrumentation" → Allow
+- Wrong `wmi_default` credential, or the client's firewall blocking DCOM (port 135 + dynamic range)
+- On the client, check: `netsh advfirewall firewall show rule name="Windows Management Instrumentation (DCOM-In)"`
+- If blocked, use GPO: Computer Configuration → Policies → Windows Settings → Security Settings → Windows Defender Firewall → Rules → predefined "Windows Management Instrumentation" → Allow
 
-### "Agente não aparece no dashboard após instalar"
+### "Agent does not appear in the dashboard after installing"
 
 ```powershell
-# No cliente:
+# On the client:
 Get-Content C:\ProgramData\Fms247\Agent\logs\agent-*.log -Tail 30
 ```
 
-Causas comuns:
-- URL do servidor local errada em `C:\ProgramData\Fms247\Agent\config.ini` → corrigir e `Restart-Service Fms247-Agent`
-- Norton 360 bloqueando o `.exe` → adicionar exclusão em `C:\Program Files\Fms247\Agent\`
-- Firewall do cliente bloqueando saída pra 9100 → liberar
+Common causes:
+- Wrong server URL in `C:\ProgramData\Fms247\Agent\config.ini` → fix it and `Restart-Service Fms247-Agent`
+- Norton 360 blocking the `.exe` → add an exclusion for `C:\Program Files\Fms247\Agent\`
+- Client firewall blocking outbound 9100 → unblock
 
-## Atualizações
+## Updates
 
-Para publicar uma nova versão:
+To publish a new version:
 
-1. Incrementar `VERSION` em `server/app.py`, `server/installer.iss` e `server/database.py` (se o schema mudou)
-2. Rodar `server/build.bat`
-3. No servidor local, rodar o novo Setup — ele para o serviço, atualiza os arquivos, reinicia
-4. (Opcional) Para o agente: incrementar `VERSION` em `agent/agent.py` e `agent/installer.iss`, buildar, copiar pra `agentes/`, atualizar `latest.txt`
+1. Bump `VERSION` in `server/app.py`, `server/installer.iss` and `server/database.py` (if the schema changed)
+2. Run `server/build.bat`
+3. On the local server, run the new Setup — it stops the service, updates files, restarts
+4. (Optional) For the agent: bump `VERSION` in `agent/agent.py` and `agent/installer.iss`, build, copy to `agents/`, update `latest.txt`
+5. Or, more automated: push a `vX.Y.Z` git tag — GitHub Actions builds both installers and attaches them to the new Release (see `.github/workflows/release.yml`)

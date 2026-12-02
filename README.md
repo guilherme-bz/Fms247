@@ -1,127 +1,136 @@
 # Fms247
 
-**Sistema leve de monitoramento de redes Windows (24/7) em Python puro.**
+**Lightweight 24/7 Windows network monitoring, written in pure Python.**
 
-Fms247 é um servidor FastAPI + agentes Windows que entrega o essencial do que
-você encontra em Zabbix, PRTG ou Pandora FMS, só que configurado em minutos,
-sem licença e sem Java. Projetado pra escritórios/fábricas com entre 10 e 300
-hosts Windows, impressoras, switches, DVRs e IoT na mesma rede.
+> 🌐 **Read in:** **English** · [Português](README.pt-BR.md) · _Español coming soon_
+
+Fms247 is a FastAPI server + Windows agents that delivers the essentials you'd
+find in Zabbix, PRTG or Pandora FMS — but configured in minutes, no license,
+no Java. Designed for offices and factories with 10 to 300 Windows hosts,
+printers, switches, DVRs and IoT devices on the same network.
 
 ![license](https://img.shields.io/badge/license-Apache%202.0-blue)
 ![python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![windows](https://img.shields.io/badge/platform-Windows-lightgrey)
 [![latest](https://img.shields.io/github/v/release/guilherme-bz/Fms247?label=download)](https://github.com/guilherme-bz/Fms247/releases/latest)
 
-> **Status**: v1.1.x — primeira série pública. Usado em produção desde 2026.
-> Ver [CHANGELOG.md](CHANGELOG.md) pro histórico de desenvolvimento.
+> **Status**: v1.1.x — first public series. Used in production since 2026.
+> See [CHANGELOG.md](CHANGELOG.md) for the development history.
 
 ---
 
-## ⬇️ Baixar e instalar (sem compilar nada)
+## ⬇️ Download & install (no compiling needed)
 
-Para quem só quer **usar** o Fms247, baixe os instaladores prontos da página
-de releases — eles são standalone (incluem Python, nssm, tudo):
+If you just want to **use** Fms247, grab the prebuilt installers from the
+releases page — they are standalone (Python, nssm, everything bundled):
 
-<p align="center">  <a href="https://github.com/guilherme-bz/Fms247/releases/latest/download/Fms247-Setup.exe">    <img src="https://img.shields.io/badge/⬇️%20Download%20Server-Latest-brightgreen?style=for-the-badge" alt="Download server installer" />  </a>  <a href="https://github.com/guilherme-bz/Fms247/releases/latest/download/Fms247-Agent-Setup.exe">    <img src="https://img.shields.io/badge/⬇️%20Download%20Agent-Latest-blue?style=for-the-badge" alt="Download agent installer" />  </a></p>Clicou e começou o download direto. Também disponível em [GitHub Releases](https://github.com/guilherme-bz/Fms247/releases/latest) pra ver histórico de versões e SHA256.
+<p align="center">
+  <a href="https://github.com/guilherme-bz/Fms247/releases/latest/download/Fms247-Setup.exe">
+    <img src="https://img.shields.io/badge/⬇️%20Download%20Server-Latest-brightgreen?style=for-the-badge" alt="Download server installer" />
+  </a>
+  <a href="https://github.com/guilherme-bz/Fms247/releases/latest/download/Fms247-Agent-Setup.exe">
+    <img src="https://img.shields.io/badge/⬇️%20Download%20Agent-Latest-blue?style=for-the-badge" alt="Download agent installer" />
+  </a>
+</p>
 
-**No servidor** (1 máquina Windows que fica no ar 24/7):
-1. Baixa `Fms247-vX.Y.Z-Setup.exe` (~35 MB)
-2. Dá duplo clique → Avançar → Instalar → Abrir dashboard
-3. Cria o admin na tela de setup → pronto, dashboard em `http://localhost:9100`
+Clicking a button starts the download directly. The [GitHub Releases page](https://github.com/guilherme-bz/Fms247/releases/latest) is also available for version history and SHA256 verification.
 
-**Nas workstations/servidores monitorados** (máquinas a serem monitoradas):
-1. Do dashboard, aba "Agentes" → "Baixar ZIP" (ou baixa `Fms247-Agent-vX.Y.Z-Setup.exe` da releases)
-2. Roda como admin em cada máquina — o agent descobre o servidor sozinho (UDP broadcast)
+**On the server** (1 Windows machine that stays up 24/7):
+1. Download `Fms247-Setup.exe` (~30 MB)
+2. Double-click → Next → Install → Open dashboard
+3. Create the admin on the setup screen → done, dashboard at `http://localhost:9100`
 
-Dispositivos sem agente (switches, impressoras, câmeras) são monitorados por
-ping/WMI automaticamente após o primeiro scan.
+**On monitored workstations/servers** (machines to be monitored):
+1. From the dashboard, Agents tab → "Download ZIP" (or grab `Fms247-Agent-Setup.exe` from releases)
+2. Run as administrator on each machine — the agent discovers the server automatically (UDP broadcast)
 
-### Verificar integridade (opcional)
+Devices without an agent (switches, printers, cameras) are monitored via
+ping/WMI automatically after the first scan.
 
-Cada release traz os hashes SHA256 dos `.exe`. Compare com o seu download:
+### Verify integrity (optional)
+
+Each release ships SHA256 hashes of the `.exe` files. Compare with your download:
 
 ```powershell
-Get-FileHash .\Fms247-v1.1.14-Setup.exe -Algorithm SHA256
+Get-FileHash .\Fms247-Setup.exe -Algorithm SHA256
 ```
 
 ---
 
-## Features principais
+## Main features
 
-**Descoberta**
-- Varredura ARP + ping + DNS reverso da rede local
-- Classificação automática em 15+ categorias (servidor, estação, impressora,
-  switch, firewall, access point, câmera, DVR, VoIP, Raspberry Pi, IoT etc)
-- Enriquecimento via OUI do IEEE (identifica fabricante pelo MAC)
-- Consulta LDAP ao Active Directory pra puxar OU/computador
+**Discovery**
+- ARP + ping + reverse DNS scan of the local network
+- Automatic classification into 15+ categories (server, workstation, printer,
+  switch, firewall, access point, camera, DVR, VoIP, Raspberry Pi, IoT, etc.)
+- OUI enrichment from IEEE (identifies vendor by MAC)
+- LDAP query against Active Directory for OU/computer data
 
-**Monitoramento**
-- **Agentes nativos Windows** (Python 3.11+, serviço via NSSM) reportando a
-  cada 1 min: CPU, RAM, disco, uptime, usuários logados, top 10 processos,
-  **Windows Event Log** (BSOD, Kernel-Power, falhas de disco/driver)
-- **WMI remoto** opcional pra máquinas sem agente (CPU/RAM/disco/OS)
-- Ping contínuo pra classificar como online/offline
-- Preserva histórico de 24h de snapshots de processos pra análise forense
+**Monitoring**
+- **Native Windows agents** (Python 3.11+, service via NSSM) reporting every
+  1 min: CPU, RAM, disk, uptime, logged-in users, top 10 processes,
+  **Windows Event Log** (BSOD, Kernel-Power, disk/driver failures)
+- **Remote WMI** optional for agent-less machines (CPU/RAM/disk/OS)
+- Continuous ping to classify online/offline
+- Keeps 24h of process snapshots for forensic analysis
 
 **Dashboard**
-- Overview com KPIs (hosts total, online, offline, agentes ativos)
-- Hosts com atenção automático (CPU/RAM/disco ≥ 85% ou offline)
-- Página de detalhe por host: gauges, charts 2h/24h/7d, top-10 procs,
-  histórico de eventos, **diagnóstico de último travamento** (correlaciona
-  gap de checkin + Event Log do Windows)
-- Etiquetas com QR code (4 formatos incluindo A4 grid 3×8 com guias de corte)
-- Modo escuro/claro
-- Aba Agentes, Credenciais (DPAPI), Descoberta, Config
-- **Dashboard trilíngue** (PT/EN/ES)
+- Overview with KPIs (total hosts, online, offline, active agents)
+- Automatic "hosts to watch" (CPU/RAM/disk ≥ 85% or offline)
+- Per-host detail page: gauges, 2h/24h/7d charts, top-10 processes,
+  event history, **last crash diagnostic** (correlates checkin gap +
+  Windows Event Log)
+- Label printing with QR codes (4 formats including A4 3×8 grid with cut guides)
+- Dark/light mode
+- Agents tab, Credentials (DPAPI), Discovery, Config
+- **Trilingual dashboard** (EN/PT/ES)
 
-**Operação**
-- Zero dependências pesadas: `fastapi`, `uvicorn`, `bcrypt`, `wmi`, `pywin32`,
-  `ldap3`, `qrcode`. Banco SQLite.
-- Hot-swap: um `aplicar_update.bat` atualiza sem downtime perceptível
-- Retention automática (métricas 7d, eventos 180d — configurável)
-- Sessão web de 30 dias, cookie se renova a cada request
+**Operation**
+- Zero heavy dependencies: `fastapi`, `uvicorn`, `bcrypt`, `wmi`, `pywin32`,
+  `ldap3`, `qrcode`. SQLite database.
+- Hot-swap: a single `aplicar_update.bat` updates with no perceivable downtime
+- Automatic retention (metrics 7d, events 180d — configurable)
+- 30-day web session, cookie refreshes on every request
 
 ---
 
 ## Screenshots
 
-_(screenshots em `docs/screenshots/` — contribua uma do seu deploy!)_
+_(screenshots in `docs/screenshots/` — contribute one from your deployment!)_
 
 ---
 
-## Como funciona (arquitetura)
+## How it works (architecture)
 
 ```
-  [ Agente Windows ]  ---POST---> [ Servidor Fms247 ]  <---HTTP---  [ Admin Browser ]
-   (cada estação)                 (FastAPI + SQLite)                 (Dashboard)
+  [ Windows Agent ]  ---POST---> [ Fms247 Server ]  <---HTTP---  [ Admin Browser ]
+   (each workstation)             (FastAPI + SQLite)              (Dashboard)
        |                              |
-       +- CPU, RAM, disco             +- Scan ARP/ICMP da rede
-       +- uptime, procs               +- WMI remoto (se tiver cred)
-       +- Event Log do Windows        +- LDAP ao AD (opcional)
-       +- hwinfo (CPU model, etc)     +- Classificação heurística
-       |                              +- Retention diário
-       +- re-enroll automático
+       +- CPU, RAM, disk              +- ARP/ICMP network scan
+       +- uptime, processes           +- Remote WMI (if credentialed)
+       +- Windows Event Log           +- LDAP to AD (optional)
+       +- hwinfo (CPU model, etc.)    +- Heuristic classification
+       |                              +- Daily retention
+       +- Automatic re-enroll
 ```
 
-- Agente é um serviço Windows (`nssm.exe`) rodando `python agent.py` dentro
-  de um venv
-- Servidor é um serviço Windows também, atende em `http://<server>:9100`
-- Comunicação HTTP, token por agente (gerado no enroll)
-- Banco único em `C:\ProgramData\Fms247\fms.db`
+- The agent is a Windows service (`nssm.exe`) running `python agent.py` inside a venv
+- The server is also a Windows service, listening at `http://<server>:9100`
+- Communication is HTTP, token per agent (generated on enroll)
+- Single database at `C:\ProgramData\Fms247\fms.db`
 
 ---
 
-## Instalação — opções
+## Install — options
 
-### 🙂 Jeito simples: baixar e instalar (acima)
+### 🙂 Easy mode: download & install (above)
 
-Veja a seção **⬇️ Baixar e instalar** no topo deste README. Não precisa
-nada extra.
+See the **⬇️ Download & install** section at the top. Nothing extra needed.
 
-### 🛠️ Jeito dev: compilar do código fonte
+### 🛠️ Dev mode: build from source
 
-Só se você quer **modificar** o Fms247 ou auditar antes de rodar.
-Requer Windows + Python 3.11+ + [Inno Setup 6](https://jrsoftware.org/isdl.php).
+Only if you want to **modify** Fms247 or audit before running.
+Requires Windows + Python 3.11+ + [Inno Setup 6](https://jrsoftware.org/isdl.php).
 
 ```cmd
 git clone https://github.com/guilherme-bz/Fms247.git
@@ -129,98 +138,97 @@ cd Fms247\server
 build.bat
 ```
 
-Gera `output\Fms247-vX.Y.Z-Setup.exe` idêntico ao da release.
-Detalhes em [BUILD.md](BUILD.md).
+Produces `output\Fms247-vX.Y.Z-Setup.exe` identical to the release.
+Details in [BUILD.md](BUILD.md).
 
-### Credencial WMI (opcional — pra hosts sem agente)
+### WMI credential (optional — for agentless hosts)
 
-Depois de instalar, se quer monitorar hosts sem instalar agent neles
-(switches, estações antigas), em **Credenciais → Nova credencial**:
-- Nome: `wmi_default`
-- Usuário: `.\administrator` (ou `DOMINIO\usuario`)
-- Senha: a senha
+After installing, if you want to monitor hosts without installing an agent on them
+(switches, legacy workstations), go to **Credentials → New credential**:
+- Name: `wmi_default`
+- User: `.\administrator` (or `DOMAIN\user`)
+- Password: the password
 
-Pra conta local no Windows habilite UAC Remote Restrictions na máquina
-monitorada:
+For local Windows accounts, enable UAC Remote Restrictions on the monitored machine:
 ```cmd
 reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System /v LocalAccountTokenFilterPolicy /t REG_DWORD /d 1 /f
 ```
 
 ---
 
-## Requisitos
+## Requirements
 
-| Componente | Versão mínima | Notas |
+| Component | Minimum version | Notes |
 |---|---|---|
-| Python | 3.11 | Testado em 3.11, 3.12, 3.13, 3.14 |
-| Windows (servidor) | Server 2019 / Win10 20H2 | Serviço via NSSM |
-| Windows (agentes) | 10 / Server 2016 | Precisa Python no PATH |
-| Rede | LAN plana ou roteada | Agentes precisam alcançar `http://server:9100` |
-| Portas | 9100/TCP (painel), 135/TCP (WMI opcional), 9101/UDP (discovery) | |
+| Python | 3.11 | Tested on 3.11, 3.12, 3.13, 3.14 |
+| Windows (server) | Server 2019 / Win10 20H2 | Service via NSSM |
+| Windows (agents) | 10 / Server 2016 | Python needed in PATH |
+| Network | Flat or routed LAN | Agents need to reach `http://server:9100` |
+| Ports | 9100/TCP (dashboard), 135/TCP (WMI optional), 9101/UDP (discovery) | |
 
 ---
 
-## Contribuindo
+## Contributing
 
-Contribuições são bem-vindas! Veja [CONTRIBUTING.md](CONTRIBUTING.md) pra:
-- Como abrir issues (bug report / feature request)
-- Como abrir pull requests
-- Convenções de código e commit
-- Setup do ambiente de desenvolvimento
+Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for:
+- How to open issues (bug report / feature request)
+- How to open pull requests
+- Code and commit conventions
+- Development environment setup
 
-Problemas de segurança: **não** abra issue — veja [SECURITY.md](SECURITY.md).
+Security issues: **do not** open an issue — see [SECURITY.md](SECURITY.md).
 
 ---
 
-## 💛 Apoie o projeto
+## 💛 Support the project
 
-O Fms247 é mantido no tempo livre e usado em algumas indústrias em produção.
-Se ele te poupou dinheiro em licenças de monitoramento ou economizou horas
-do seu time de TI, considere apoiar:
+Fms247 is maintained in my spare time and used in a few factories in production.
+If it saved you money on monitoring licenses or saved your IT team hours,
+consider supporting:
 
-- **[☕ Ko-fi](https://ko-fi.com/guilhermedj)** — one-time, aceita cartão
-- **[☕ Buy Me a Coffee](https://buymeacoffee.com/guilhermedj)** — one-time ou mensal
-- **PIX** (Brasil): escaneie o QR em [docs/DONATE.md](docs/DONATE.md)
+- **[☕ Ko-fi](https://ko-fi.com/guilhermedj)** — one-time, accepts credit card
+- **[☕ Buy Me a Coffee](https://buymeacoffee.com/guilhermedj)** — one-time or monthly
+- **PIX** (Brazil): scan the QR in [docs/DONATE.md](docs/DONATE.md)
 
-Empresas que usam em produção: considere abrir uma issue com label
-`enterprise-support` em [GitHub Issues](https://github.com/guilherme-bz/Fms247/issues)
-pra suporte pago, features customizadas ou treinamento.
+Companies using it in production: consider opening an issue with the
+`enterprise-support` label on [GitHub Issues](https://github.com/guilherme-bz/Fms247/issues)
+for paid support, custom features or training.
 
-**Outras formas de ajudar sem custo:**
-- ⭐ Dê uma estrela no repositório (ajuda muito o alcance)
-- 📝 Traduza mensagens, abra PR com termos mais precisos no seu idioma
-- 🐛 Abra issues detalhadas quando encontrar bugs
-- 📣 Compartilhe com outros admins/times de infra
+**Non-monetary ways to help:**
+- ⭐ Star the repository (hugely helps discoverability)
+- 📝 Translate messages, open PRs with better technical terms in your language
+- 🐛 File detailed issues when you find bugs
+- 📣 Share with other admins / infra teams
 
 ---
 
 ## Roadmap
 
-Ideias no backlog (ordem indefinida):
+Backlog ideas (order TBD):
 
-- [x] Internacionalização (PT/EN/ES) do instalador + dashboard
-- [ ] Notificações (email/webhook/Telegram) em alertas críticos
-- [ ] Autenticação via LDAP (hoje só usuário local)
-- [ ] API pública documentada (OpenAPI/Swagger)
-- [ ] Docker image do servidor
-- [ ] Linux agents (parcialmente possível — psutil funciona)
-- [ ] Multi-tenant (hoje single-org)
-- [ ] Plugins / webhooks de scan customizado
-- [ ] Code-signing certificate (parar o SmartScreen)
+- [x] Internationalization (EN/PT/ES) of the installer + dashboard
+- [ ] Notifications (email/webhook/Telegram) on critical alerts
+- [ ] LDAP authentication (today only local users)
+- [ ] Documented public API (OpenAPI/Swagger)
+- [ ] Server Docker image
+- [ ] Linux agents (partially possible — psutil works)
+- [ ] Multi-tenant (today single-org)
+- [ ] Plugins / custom-scan webhooks
+- [ ] Code-signing certificate (stop SmartScreen)
 
-Abra uma issue se quiser trabalhar em algo!
-
----
-
-## Licença
-
-[Apache 2.0](LICENSE) — use livremente em contextos comerciais ou pessoais,
-só preserve os créditos.
+Open an issue if you want to work on something!
 
 ---
 
-## Créditos
+## License
 
-Desenvolvido a partir de um deploy real numa indústria com ~120 hosts.
-Agradecimentos à comunidade Python, FastAPI, NSSM, qrcode e SQLite —
-projetos que tornam esse tipo de sistema viável em dias, não meses.
+[Apache 2.0](LICENSE) — use freely in commercial or personal contexts,
+just keep the credits.
+
+---
+
+## Credits
+
+Developed from a real deployment at a factory with ~120 hosts.
+Thanks to the Python, FastAPI, NSSM, qrcode and SQLite communities —
+projects that make this kind of system viable in days, not months.

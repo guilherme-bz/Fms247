@@ -1,93 +1,92 @@
-# Contribuindo para Fms247
+# Contributing to Fms247
 
-Obrigado por considerar contribuir! Qualquer ajuda é bem-vinda — desde
-reportar bugs até adicionar features grandes.
+Thank you for considering contributing! All help is welcome — from bug
+reports to large new features.
 
-**Também aceito apoio financeiro** pra ajudar a manter o projeto ativo —
-veja [docs/DONATE.md](docs/DONATE.md). Isso não é obrigatório, mas se o
-Fms247 te economizou dinheiro ou tempo, considere.
+**Financial support is also appreciated** to help keep the project active —
+see [docs/DONATE.md](docs/DONATE.md). It's not required, but if Fms247
+saved you money or time, consider it.
 
-## Relatando bugs
+## Reporting bugs
 
-Antes de abrir uma issue nova, confere nas [issues abertas](../../issues)
-se o problema já foi reportado.
+Before opening a new issue, check [open issues](../../issues) in case the
+problem has already been reported.
 
-Pra reportar um bug, abra uma issue com:
+To report a bug, open an issue including:
 
-- **Versão do Fms247** (`http://<servidor>:9100/api/health` retorna `version`)
-- **Versão do Python + sistema operacional** do servidor
-- **Versão do agente** (se o bug é no agente)
-- **Passos pra reproduzir**
-- **Comportamento esperado vs atual**
-- **Logs relevantes** de `C:\ProgramData\Fms247\logs\fms-*.log` (filtre pela
-  palavra-chave do seu problema, não cole o log inteiro)
+- **Fms247 version** (`http://<server>:9100/api/health` returns `version`)
+- **Python version + operating system** of the server
+- **Agent version** (if the bug is in the agent)
+- **Steps to reproduce**
+- **Expected vs actual behavior**
+- **Relevant logs** from `C:\ProgramData\Fms247\logs\fms-*.log` (filter by
+  keyword related to your problem — don't paste the entire log)
 
-Template disponível em `.github/ISSUE_TEMPLATE/bug_report.md`.
+A template is available at `.github/ISSUE_TEMPLATE/bug_report.md`.
 
-## Sugerindo features
+## Suggesting features
 
-Issues com a tag `enhancement` são sempre bem-vindas. Descreva:
+Issues with the `enhancement` label are always welcome. Describe:
 
-- **Caso de uso**: o que você quer fazer que hoje não dá?
-- **Solução proposta** (opcional, se tiver uma em mente)
-- **Alternativas consideradas**
+- **Use case**: what do you want to do that isn't possible today?
+- **Proposed solution** (optional, if you have one in mind)
+- **Alternatives considered**
 
 ## Pull requests
 
-1. Faça um fork do repositório
-2. Crie uma branch com nome descritivo (`feature/notifications-telegram`,
+1. Fork the repository
+2. Create a branch with a descriptive name (`feature/notifications-telegram`,
    `fix/wmi-timeout`)
-3. Faça commits pequenos e com mensagem clara (ver abaixo)
-4. **Rode os testes locais** (ver "Testando" abaixo)
-5. Abra o PR descrevendo o que mudou e por quê
-6. Marque uma issue relacionada se houver (`Closes #123`)
+3. Make small commits with clear messages (see below)
+4. **Run local tests** (see "Testing" below)
+5. Open the PR describing what changed and why
+6. Link related issues if applicable (`Closes #123`)
 
-### Convenção de commit
+### Commit convention
 
-Formato simples, em português ou inglês:
+Simple format, in English preferred:
 
 ```
-tipo: descrição curta no imperativo
+type: short description in the imperative mood
 
-Explicação mais longa se precisar (opcional, até ~70 col).
-Referências a issues: Closes #42 / Fixes #99
+Longer explanation if needed (optional, up to ~70 col).
+Issue references: Closes #42 / Fixes #99
 ```
 
-Tipos usados:
-- `feat:` nova feature
-- `fix:` correção de bug
-- `refactor:` mudança de código sem mudar comportamento
-- `docs:` só documentação
-- `chore:` build/deploy/manutenção
+Types used:
+- `feat:` new feature
+- `fix:` bug fix
+- `refactor:` code change without behavior change
+- `docs:` documentation only
+- `chore:` build/deploy/maintenance
 
-### Convenção de código
+### Code convention
 
-- **Python**: siga PEP 8. Use 4 espaços, nunca tabs.
-- **Comentários**: em português ou inglês, mas consistente dentro do arquivo.
-  Coloque comentário no que **não é óbvio** do código — não repita o óbvio.
-- **Sem emojis em código/logs** (dashboard pode usar na UI quando fizer sentido).
-- **Sem deps pesadas** — qualquer nova biblioteca em `requirements.txt`
-  precisa ser justificada no PR.
+- **Python**: follow PEP 8. Use 4 spaces, never tabs.
+- **Comments**: in English preferably (so international contributors can read).
+  Comment on what **isn't obvious** from the code — don't restate the obvious.
+- **No emojis in code/logs** (the dashboard may use them in the UI where it makes sense).
+- **No heavy dependencies** — any new library in `requirements.txt` must be
+  justified in the PR.
 
-## Testando
+## Testing
 
-O código é testável sem instalar deps pesadas:
+The code is testable without heavy dependencies:
 
 ```bash
-cd servidor
+cd server
 python3 -c "import py_compile; [py_compile.compile(f, doraise=True) for f in ['app.py', 'labels.py', 'dashboard_html.py', 'host_html.py', 'wmi_probe.py', 'database.py', 'retention.py']]"
 ```
 
-Se mudou lógica do servidor, escreva um smoke test rápido tipo o que já
-existe espalhado nos commits anteriores (mock de `fastapi`, `conn`
-substituído por SQLite tempdir).
+If you changed server logic, write a quick smoke test like the ones scattered
+across previous commits (mock `fastapi`, `conn` replaced by an SQLite tempdir).
 
-CI roda esses checks automaticamente em PRs — veja
+CI runs these checks automatically on PRs — see
 `.github/workflows/ci.yml`.
 
-## Setup local de desenvolvimento
+## Local development setup
 
-### Servidor (num Windows ou WSL)
+### Server (on Windows or WSL)
 
 ```bash
 python3 -m venv venv
@@ -97,38 +96,39 @@ venv\Scripts\activate
 source venv/bin/activate
 
 pip install -r server/requirements.txt
-cd servidor
-python app.py  # ou: uvicorn app:app --port 9100
+cd server
+python app.py  # or: uvicorn app:app --port 9100
 ```
 
-Acesse `http://localhost:9100`.
+Access `http://localhost:9100`.
 
-### Agente
+### Agent
 
-No Windows, dentro de um venv:
+On Windows, inside a venv:
 
 ```bash
 pip install -r agent/requirements.txt
-cd agente
-python agent.py  # pede URL do servidor na primeira execução
+cd agent
+python agent.py  # asks for the server URL on first run
 ```
 
-## Áreas que precisam de ajuda
+## Areas that need help
 
-Marca sua preferência numa issue com a tag `help wanted`:
+Pick your preference on an issue with the `help wanted` label:
 
-- **i18n**: PT/EN/ES do dashboard (centenas de strings)
-- **Notificações**: email/webhook/Telegram em alertas críticos
-- **Docker**: image oficial do servidor
-- **Agents Linux**: psutil já cobre, falta instalar via systemd
-- **Testes automatizados**: hoje só smoke tests
+- **i18n**: more languages beyond EN/PT/ES for the dashboard
+- **Notifications**: email/webhook/Telegram on critical alerts
+- **Docker**: official server image
+- **Linux agents**: psutil already covers it, systemd install is missing
+- **Automated tests**: today we only have smoke tests
+- **Code-signing certificate**: so the installer stops triggering SmartScreen
 
-## Dúvidas?
+## Questions?
 
-Abra uma [issue com tag `question`](../../issues/new?labels=question).
-Respondemos o mais rápido possível.
+Open an [issue with the `question` label](../../issues/new?labels=question).
+We respond as soon as possible.
 
 ---
 
-Ao enviar um PR você concorda que sua contribuição será licenciada sob
-[Apache 2.0](LICENSE), consistente com o resto do projeto.
+By submitting a PR you agree your contribution will be licensed under
+[Apache 2.0](LICENSE), consistent with the rest of the project.

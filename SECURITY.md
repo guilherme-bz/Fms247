@@ -1,56 +1,54 @@
-# Política de segurança
+# Security policy
 
-## Reportando vulnerabilidades
+## Reporting vulnerabilities
 
-**Não abra issue pública** pra problemas de segurança.
+**Do not open a public issue** for security problems.
 
-Em vez disso, envie um email privado pro mantenedor:
+Instead, send a private email to the maintainer:
 
-- **Email**: `<coloque-seu-email>`  _(trocar quando publicar)_
-- **Assunto**: `[Fms247 Security] <descrição curta>`
+- **Email**: `<put-your-email-here>`  _(update before publishing)_
+- **Subject**: `[Fms247 Security] <short description>`
 
-Inclua no email:
+Include in the email:
 
-1. Versão do Fms247 afetada
-2. Descrição da vulnerabilidade
-3. Passos pra reproduzir (prova de conceito, se tiver)
-4. Impacto potencial
-5. Qualquer sugestão de correção (opcional)
+1. Affected Fms247 version
+2. Description of the vulnerability
+3. Steps to reproduce (proof of concept, if you have one)
+4. Potential impact
+5. Any suggested fix (optional)
 
-Resposta em até **7 dias**. Correção coordenada com você antes do
-disclosure público.
+Response within **7 days**. Fix coordinated with you before public disclosure.
 
-## Escopo
+## Scope
 
-Considere problema de segurança:
+Consider the following as security issues:
 
-- RCE (Remote Code Execution) no servidor ou no agente
-- Injection (SQL, command, template) via qualquer endpoint/campo
-- Bypass de autenticação ou escalação de privilégio
-- Vazamento de credenciais armazenadas (DPAPI/cofre)
-- CSRF em endpoints sensíveis
-- XSS no dashboard
+- RCE (Remote Code Execution) on the server or agent
+- Injection (SQL, command, template) via any endpoint/field
+- Authentication bypass or privilege escalation
+- Leak of stored credentials (DPAPI/vault)
+- CSRF on sensitive endpoints
+- XSS in the dashboard
 - SSRF
-- Qualquer coisa que permita um usuário não-admin executar ações admin
+- Anything that lets a non-admin user perform admin actions
 
-Não é problema de segurança:
+Not a security issue:
 
-- Comportamento esperado mas inseguro **por design** (ex: WMI com
-  `LocalAccountTokenFilterPolicy=1` reduz segurança do Windows — isso é
-  escolha do operador, documentada)
-- Falta de HTTPS no deploy (responsabilidade do operador — proxy reverso
-  é recomendado)
-- Problema em dependência (`fastapi`, `pywin32`, etc) sem exploit
-  reproduzível no contexto do Fms247 — reporte direto no projeto da dep
+- Expected but insecure **by design** behavior (e.g., WMI with
+  `LocalAccountTokenFilterPolicy=1` reduces Windows security — this is
+  the operator's choice, documented)
+- Lack of HTTPS on the deployment (operator's responsibility — reverse
+  proxy is recommended)
+- Dependency problem (`fastapi`, `pywin32`, etc.) without a reproducible
+  exploit in the Fms247 context — report it to the dependency project
 
-## Boas práticas pra operadores
+## Best practices for operators
 
-- **Nunca** exponha a porta 9100 na internet pública. Use VPN ou proxy
-  reverso com autenticação adicional.
-- **Use HTTPS** em produção (nginx/Caddy/IIS na frente).
-- **Troque a senha** do admin inicial imediatamente.
-- Credencial WMI deve ser conta dedicada (nunca Domain Admin pessoal).
-- Faça backup regular de `C:\ProgramData\Fms247\fms.db` — ele contém
-  configuração e credenciais criptografadas.
-- Monitore `fms-*.log` por entradas `WARNING 401:` suspeitas (tentativas
-  de auth).
+- **Never** expose port 9100 to the public internet. Use VPN or a reverse
+  proxy with additional authentication.
+- **Use HTTPS** in production (nginx/Caddy/IIS in front).
+- **Change the admin password** immediately after the initial setup.
+- The WMI credential should be a dedicated account (never a personal Domain Admin).
+- Regularly back up `C:\ProgramData\Fms247\fms.db` — it contains
+  configuration and encrypted credentials.
+- Monitor `fms-*.log` for suspicious `WARNING 401:` entries (auth attempts).

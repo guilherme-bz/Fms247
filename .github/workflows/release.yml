@@ -1,21 +1,24 @@
 # ============================================================================
-#  Release automatica: quando uma tag v* e pushada, builda os dois installers
-#  (server + agent) num runner Windows e anexa os .exe a GitHub Release.
+#  Automatic release: when a v* tag is pushed, builds both installers
+#  (server + agent) on a Windows runner and attaches the .exe files to the
+#  GitHub Release.
 # ----------------------------------------------------------------------------
-#  Dispara em:
+#  Triggers on:
 #    git tag v1.1.15 && git push --tags
+#    or a release published through the GitHub web UI
+#    or manual workflow_dispatch
 #
-#  Gera na Release page:
-#    - Fms247-v1.1.15-Setup.exe         (versionado, histórico)
-#    - Fms247-Setup.exe                 (stable, pra link latest/download)
-#    - Fms247-Agent-v1.9.1-Setup.exe    (versionado, histórico)
-#    - Fms247-Agent-Setup.exe           (stable, pra link latest/download)
-#    - CHANGELOG.md (copiado do repo)
+#  Produces on the Release page:
+#    - Fms247-vX.Y.Z-Setup.exe         (versioned, kept for history)
+#    - Fms247-Setup.exe                (stable, for latest/download links)
+#    - Fms247-Agent-vX.Y.Z-Setup.exe   (versioned, kept for history)
+#    - Fms247-Agent-Setup.exe          (stable, for latest/download links)
+#    - CHANGELOG.md (copied from the repo)
 #
-#  Os links estáveis ficam:
+#  The stable links are:
 #    https://github.com/guilherme-bz/Fms247/releases/latest/download/Fms247-Setup.exe
 #    https://github.com/guilherme-bz/Fms247/releases/latest/download/Fms247-Agent-Setup.exe
-#  Nunca quebram, sempre apontam pra ultima release.
+#  They never break — they always point to the latest release.
 # ============================================================================
 name: Release installers
 

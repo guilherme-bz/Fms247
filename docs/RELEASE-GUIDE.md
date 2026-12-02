@@ -1,112 +1,117 @@
-# Guia de release — como publicar `.exe` no GitHub
+# Release guide — how to publish `.exe` on GitHub
 
-Este projeto segue o padrão **fonte no repo + binários nas Releases**.
-O código fica aberto pra auditoria/forks, e usuários leigos baixam
-instaladores prontos sem precisar compilar.
+This project follows the pattern **source in the repo + binaries in the Releases**.
+The code stays open for audits/forks, and end users download prebuilt
+installers without having to compile.
 
-## Modelo
+## Model
 
 ```
-github.com/SEU-USUARIO/fms247/
-├── (código fonte principal) ← dev clona isso
+github.com/guilherme-bz/Fms247/
+├── (main source code) ← developers clone this
 │   ├── server/
 │   ├── agent/
-│   ├── .github/workflows/release.yml  ← builda .exe automático
+│   ├── .github/workflows/release.yml  ← builds .exe automatically
 │   └── ...
-└── releases/                   ← usuários finais baixam daqui
-    └── v1.1.9/
-        ├── Fms247-v1.1.9-Setup.exe       (35 MB, standalone)
+└── releases/                   ← end users download from here
+    └── v1.1.15/
+        ├── Fms247-Setup.exe             (stable, always points to latest)
+        ├── Fms247-v1.1.15-Setup.exe     (30 MB, standalone)
+        ├── Fms247-Agent-Setup.exe       (stable)
         ├── Fms247-Agent-v1.9.1-Setup.exe (15 MB)
         └── CHANGELOG.md
 ```
 
-## Dois caminhos pra criar release
+## Two paths to create a release
 
-### Opção A: automática via GitHub Actions (recomendada)
+### Option A: automated via GitHub Actions (recommended)
 
-Já está configurada em `.github/workflows/release.yml`. Precisa só pushar
-uma tag:
+Already configured in `.github/workflows/release.yml`. You only need to push
+a tag:
 
 ```bash
-# 1. Garante que app.py tem a VERSION correta
+# 1. Make sure app.py has the correct VERSION
 grep '^VERSION' server/app.py
-# VERSION = "1.1.9"
+# VERSION = "1.1.15"
 
-# 2. Commita o estado final
+# 2. Commit the final state
 git add -A
-git commit -m "release v1.1.9"
+git commit -m "release v1.1.15"
 
-# 3. Cria e pusha a tag
-git tag v1.1.9
+# 3. Create and push the tag
+git tag v1.1.15
 git push origin main --tags
 ```
 
-GitHub Actions dispara:
-1. Sobe runner Windows (grátis até 2000min/mês em repos públicos)
-2. Instala Python 3.13, Inno Setup, baixa nssm + python-installer
-3. Roda `iscc.exe installer.iss` no server e agent
-4. Cria a Release com os 2 `.exe` anexados
-5. Usa `CHANGELOG.md` como descrição
+GitHub Actions fires:
+1. Spins up a Windows runner (free up to 2000 min/month on public repos)
+2. Installs Python 3.13, Inno Setup, downloads nssm + python-installer
+3. Runs `iscc.exe installer.iss` in server and agent
+4. Creates the Release with both `.exe` files attached (plus "stable" copies)
+5. Uses `CHANGELOG.md` as the description
 
-Acompanha em **Actions** no GitHub. Leva ~5 minutos.
+Watch it under **Actions** on GitHub. Takes ~5 minutes.
 
-Se der erro, abre o log do workflow — normalmente é path quebrado
-no `.iss` ou asset faltando.
+If it fails, open the workflow log — usually it's a broken path in the
+`.iss` file or a missing asset.
 
-### Opção B: manual (upload do seu PC)
+### Option B: manual (upload from your PC)
 
-Se preferir não configurar Actions ainda:
+If you prefer not to configure Actions yet:
 
-1. Localmente, roda `build.bat` no server e agent (tem que ter Windows)
-2. Abre https://github.com/SEU-USUARIO/fms247/releases/new
-3. **Tag**: `v1.1.9` (cria nova)
-4. **Título**: `v1.1.9 — correções do card de servidor + autodiscovery`
-5. **Description**: copia da entrada correspondente do `CHANGELOG.md`
-6. **Attach files**: arrasta os 2 `.exe` de `server/output/` e `agent/output/`
+1. Locally, run `build.bat` in server and agent (Windows required)
+2. Open https://github.com/guilherme-bz/Fms247/releases/new
+3. **Tag**: `v1.1.15` (create new)
+4. **Title**: `v1.1.15 — short description`
+5. **Description**: copy from the matching entry in `CHANGELOG.md`
+6. **Attach files**: drag the 2 `.exe` files from `server/output/` and `agent/output/`
 7. Publish release
 
-## Boas práticas
+The workflow also triggers on `release: published`, so a release created
+through the UI will have the stable-copy step run automatically.
 
-- **Tag = versão do server** (`v1.1.9` corresponde ao `VERSION` do app.py)
-- **Agent pode ter versão diferente** (ele evolui no próprio ritmo, pode
-  ser v1.9.1 enquanto o server é v1.1.9). Inclua o nome completo no .exe.
-- **Pre-releases** (`v2.0.0-beta.1`): marca o toggle "This is a pre-release"
-  na UI, ou `prerelease: true` no workflow. Fica em separado da latest.
-- **Breaking changes**: bump major (`v2.0.0`), inclui seção "Breaking
-  changes" no CHANGELOG com step-by-step de migração.
-- **Nunca edita uma release já publicada** — cria v1.1.9.1 pra hotfix.
-  Usuários que já baixaram vão querer que o hash seja estável.
+## Best practices
 
-## Code signing (futuro)
+- **Tag = server version** (`v1.1.15` matches the `VERSION` in app.py)
+- **Agent may have a different version** (it evolves at its own pace, it may
+  be v1.9.1 while the server is v1.1.15). Include the full name in the .exe.
+- **Pre-releases** (`v2.0.0-beta.1`): tick the "This is a pre-release" toggle
+  in the UI, or set `prerelease: true` in the workflow. Stays separate from "latest".
+- **Breaking changes**: bump major (`v2.0.0`), include a "Breaking
+  changes" section in the CHANGELOG with step-by-step migration.
+- **Never edit a published release** — create v1.1.15.1 for hotfixes.
+  Users who already downloaded want the hash to be stable.
 
-O `.exe` gerado hoje dispara o SmartScreen do Windows ("Editor
-desconhecido") porque não está assinado. Isso assusta usuários.
+## Code signing (future)
 
-Para assinar:
-1. Compra certificado de code signing (**DigiCert**, **Sectigo**,
-   **SSL.com** — ~US$ 200-400/ano)
-2. Adiciona no workflow um step pré-ISCC:
+Today the `.exe` triggers Windows SmartScreen ("Unknown publisher") because
+it is unsigned. This scares users.
+
+To sign it:
+1. Buy a code signing certificate (**DigiCert**, **Sectigo**,
+   **SSL.com** — ~US$ 200-400/year)
+2. Add a pre-ISCC step to the workflow:
    ```
    SignTool sign /fd SHA256 /a /n "Fms247 Contributors" ...
    ```
-3. Após ~20 instalações o SmartScreen libera automaticamente
-4. Use **EV code signing** (extended validation) pra liberação imediata,
-   custa 2-3x mais
+3. After ~20 installs SmartScreen automatically whitelists the file
+4. Use **EV code signing** (extended validation) for immediate whitelisting,
+   costs 2-3x more
 
-Prioridade baixa enquanto o projeto é jovem — a maioria dos admins sabe
-"Mais informações → Executar assim mesmo" ou roda via `cmd` elevado.
+Low priority while the project is young — most admins know how to click
+"More info → Run anyway" or run via elevated cmd.
 
-## Checklist pré-release
+## Pre-release checklist
 
-- [ ] `VERSION` em `server/app.py` bumped
-- [ ] `agent/agent.py` bumped se tiver mudança no agent
-- [ ] `CHANGELOG.md` tem entrada da nova versão com data correta
-- [ ] `py_compile` em todos os `.py` passa
-- [ ] `build.bat` roda local sem erros
-- [ ] Instala o `.exe` numa VM Windows limpa e verifica que sobe
-- [ ] Testa troca de idioma PT/EN/ES
-- [ ] Testa autodiscovery do agent
-- [ ] Commita com mensagem `release v1.1.9`
-- [ ] `git tag v1.1.9 && git push --tags`
-- [ ] Acompanha o Action, confirma que .exe foi anexado
-- [ ] Posta no LinkedIn / Twitter / r/selfhosted (opcional)
+- [ ] `VERSION` in `server/app.py` bumped
+- [ ] `agent/agent.py` bumped if there was an agent change
+- [ ] `CHANGELOG.md` has an entry for the new version with the correct date
+- [ ] `py_compile` on every `.py` passes
+- [ ] `build.bat` runs locally without errors
+- [ ] Install the `.exe` on a clean Windows VM and verify it starts
+- [ ] Test language switching EN/PT/ES
+- [ ] Test agent auto-discovery
+- [ ] Commit with message `release v1.1.15`
+- [ ] `git tag v1.1.15 && git push --tags`
+- [ ] Watch the Action, confirm the `.exe` was attached
+- [ ] Post on LinkedIn / Twitter / r/selfhosted (optional)
