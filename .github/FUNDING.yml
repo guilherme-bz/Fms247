@@ -1,40 +1,8 @@
-# ============================================================================
-#  Fms247 - Configuração do botão "❤️ Sponsor" no GitHub
-# ============================================================================
-#  Deixe a linha vazia se não quer usar aquela plataforma.
-#  Pelo menos UMA tem que estar preenchida pro botão aparecer.
-#  Documentação: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/displaying-a-sponsor-button-in-your-repository
-# ============================================================================
+# Fms247 - Sponsor button configuration
+# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/displaying-a-sponsor-button-in-your-repository
 
-# GitHub Sponsors - gratuito, suporta recorrente + one-time, tem matching
-# program até $5k no primeiro ano. Precisa criar perfil em:
-# https://github.com/sponsors
-# Substitua "seu-usuario-github" pelo seu handle.
-github: [seu-usuario-github]
+ko_fi: guilhermedj
+buy_me_a_coffee: guilhermedj
 
-# Ko-fi - Brasil-friendly, aceita PIX via conversor, zero fees em one-time.
-# Crie conta em https://ko-fi.com, pegue o slug da URL (ko-fi.com/SEU_SLUG).
-ko_fi: seu-slug-kofi
-
-# Buy Me a Coffee - alternativa ao Ko-fi, mesma ideia.
-buy_me_a_coffee: seu-usuario-bmac
-
-# Open Collective - transparência total das despesas (bom pra projetos com time).
-# open_collective: fms247
-
-# Patreon - assinatura mensal.
-# patreon: seu-usuario-patreon
-
-# Polar - open source funding (Stripe-based, bem direto).
-# polar: seu-usuario-polar
-
-# Tidelift - pagamentos de empresas pra manter dependências.
-# tidelift: pkg/fms247
-
-# Link custom pra PIX / outras formas. Pode listar até 4 URLs.
-# Suggestion:
-#   - página do seu Pix (gere QR em https://gerarpix.com.br)
-#   - PayPal direto (paypal.me/SEU_USUARIO)
 custom:
-  - "https://seu-site.com/doar"      # Pix QR ou página dedicada
-  - "https://paypal.me/seu-usuario"  # PayPal pra gringos
+  - "https://github.com/guilherme-bz/Fms247/blob/main/docs/DONATE.md"
