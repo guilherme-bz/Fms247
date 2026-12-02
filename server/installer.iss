@@ -24,7 +24,7 @@
 ; /DMyAppVersion=1.10.4 (que eh o que build.bat faz, lendo direto do app.py).
 ; O valor abaixo eh apenas fallback quando o ISCC roda sem passar /D.
 #ifndef MyAppVersion
-  #define MyAppVersion "1.1.14"
+  #define MyAppVersion "1.1.15"
 #endif
 #define MyAppPublisher   "Fms247 Contributors"
 #define MyServiceName    "Fms247"
