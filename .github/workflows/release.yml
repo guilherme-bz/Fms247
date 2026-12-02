@@ -1,14 +1,21 @@
 # ============================================================================
-#  Release automática: quando uma tag v* é pushada, builda os dois installers
-#  (server + agent) num runner Windows e anexa os .exe à GitHub Release.
+#  Release automatica: quando uma tag v* e pushada, builda os dois installers
+#  (server + agent) num runner Windows e anexa os .exe a GitHub Release.
 # ----------------------------------------------------------------------------
 #  Dispara em:
-#    git tag v1.1.9 && git push --tags
+#    git tag v1.1.15 && git push --tags
 #
 #  Gera na Release page:
-#    - Fms247-v1.1.9-Setup.exe        (~35 MB, standalone com Python bundled)
-#    - Fms247-Agent-v1.9.1-Setup.exe  (~15 MB, PyInstaller one-file)
+#    - Fms247-v1.1.15-Setup.exe         (versionado, histórico)
+#    - Fms247-Setup.exe                 (stable, pra link latest/download)
+#    - Fms247-Agent-v1.9.1-Setup.exe    (versionado, histórico)
+#    - Fms247-Agent-Setup.exe           (stable, pra link latest/download)
 #    - CHANGELOG.md (copiado do repo)
+#
+#  Os links estáveis ficam:
+#    https://github.com/guilherme-bz/Fms247/releases/latest/download/Fms247-Setup.exe
+#    https://github.com/guilherme-bz/Fms247/releases/latest/download/Fms247-Agent-Setup.exe
+#  Nunca quebram, sempre apontam pra ultima release.
 # ============================================================================
 name: Release installers
 
@@ -21,7 +28,7 @@ jobs:
   build-installers:
     runs-on: windows-latest
     permissions:
-      contents: write   # necessário pra criar a Release e fazer upload dos .exe
+      contents: write
 
     steps:
       - uses: actions/checkout@v4
@@ -32,8 +39,6 @@ jobs:
           python-version: '3.13'
 
       - name: Install Inno Setup
-        # Chocolatey vem pré-instalado no windows-latest. Inno Setup v6 cobre tudo
-        # que o installer.iss usa (Pascal Code, CustomMessages, etc.)
         run: choco install innosetup --no-progress --yes
 
       - name: Prepare asset nssm.exe (if missing)
@@ -61,7 +66,6 @@ jobs:
           if (!(Test-Path "server/assets/icone.ico")) {
             python -m pip install Pillow
             python make_logo.py
-            # make_logo.py gera o .ico — se ele não existir, cria um placeholder
             if (!(Test-Path "server/assets/icone.ico")) {
               python -c "from PIL import Image; img = Image.new('RGBA', (256,256), (45,92,74,255)); img.save('server/assets/icone.ico', format='ICO', sizes=[(16,16),(32,32),(48,48),(256,256)])"
               Copy-Item server/assets/icone.ico -Destination agent/assets/icone.ico
@@ -92,6 +96,23 @@ jobs:
           $agentVer = (Select-String -Path agent.py -Pattern '^VERSION\s*=\s*"([^"]+)"').Matches.Groups[1].Value
           New-Item -ItemType Directory -Force -Path output | Out-Null
           & "C:\Program Files (x86)\Inno Setup 6\iscc.exe" "/DMyAppVersion=$agentVer" installer.iss
+
+      - name: Create stable copies for 'latest/download' URLs
+        shell: pwsh
+        run: |
+          # Server stable copy
+          $serverExe = Get-ChildItem -Path "server/output/Fms247-v*-Setup.exe" | Select-Object -First 1
+          if ($serverExe) {
+            Copy-Item -Path $serverExe.FullName -Destination "server/output/Fms247-Setup.exe" -Force
+            Write-Host "Created stable: Fms247-Setup.exe (from $($serverExe.Name))"
+          }
+          # Agent stable copy
+          $agentExe = Get-ChildItem -Path "agent/output/Fms247-Agent-*-Setup.exe" | Where-Object { $_.Name -notlike "*v*-Setup.exe" -or $_.Name -like "*-v*-Setup.exe" } | Select-Object -First 1
+          if ($agentExe) {
+            Copy-Item -Path $agentExe.FullName -Destination "agent/output/Fms247-Agent-Setup.exe" -Force
+            Write-Host "Created stable: Fms247-Agent-Setup.exe (from $($agentExe.Name))"
+          }
+          Get-ChildItem -Path "server/output/*.exe", "agent/output/*.exe" | Format-Table Name, Length
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
