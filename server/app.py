@@ -54,7 +54,7 @@ import retention
 
 # ---------------------------------------------------------------- CONSTANTES
 
-VERSION = "1.1.14"
+VERSION = "1.1.15"
 APP_NAME = "Fms247"
 EMPRESA = "Fms247"
 
