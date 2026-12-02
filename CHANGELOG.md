@@ -5,6 +5,33 @@ Todas as mudanças notáveis deste projeto serão documentadas aqui.
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/).
 Este projeto segue [Semantic Versioning](https://semver.org/).
 
+## [1.1.15] - 2026-12-02
+
+### Adicionado — Downloads estáveis em `/releases/latest/download/`
+
+Workflow do GitHub Actions (`.github/workflows/release.yml`) agora gera
+cópias adicionais dos installers com nomes **sem número de versão**,
+ao lado dos versionados tradicionais:
+
+- `Fms247-Setup.exe` (cópia de `Fms247-v1.1.15-Setup.exe`)
+- `Fms247-Agent-Setup.exe` (cópia de `Fms247-Agent-v1.9.1-Setup.exe`)
+
+Isso permite links de download **permanentes** que apontam sempre
+pra última versão, sem precisar atualizar o README a cada release:
+
+```
+https://github.com/guilherme-bz/Fms247/releases/latest/download/Fms247-Setup.exe
+https://github.com/guilherme-bz/Fms247/releases/latest/download/Fms247-Agent-Setup.exe
+```
+
+### Alterado — README com botões de download direto
+
+README atualizado com **2 botões de badge** que baixam os installers
+imediatamente ao clicar, sem passar pela página do release intermediária.
+Também corrigidos placeholders antigos (`SEU-USUARIO` → `guilherme-bz`).
+
+---
+
 ## [1.1.14] - 2026-12-02
 
 ### Adicionado — atalhos opcionais (Desktop + Quick Launch)
