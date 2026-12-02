@@ -14,7 +14,7 @@ Jeito mais rápido pra brasileiros — 0% taxa, cai direto na conta.
 guilhermebarboza@outlook.com
 ```
 
-**Beneficiário:** GUILHERME BARBOZA · Porto União · Banco Inter
+**Beneficiário:** GUILHERME BARBOZA · Porto União · Mercado Pago
 
 ### QR Code
 
