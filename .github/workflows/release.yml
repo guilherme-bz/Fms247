@@ -1,0 +1,104 @@
+# ============================================================================
+#  Release automática: quando uma tag v* é pushada, builda os dois installers
+#  (server + agent) num runner Windows e anexa os .exe à GitHub Release.
+# ----------------------------------------------------------------------------
+#  Dispara em:
+#    git tag v1.1.9 && git push --tags
+#
+#  Gera na Release page:
+#    - Fms247-v1.1.9-Setup.exe        (~35 MB, standalone com Python bundled)
+#    - Fms247-Agent-v1.9.1-Setup.exe  (~15 MB, PyInstaller one-file)
+#    - CHANGELOG.md (copiado do repo)
+# ============================================================================
+name: Release installers
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-installers:
+    runs-on: windows-latest
+    permissions:
+      contents: write   # necessário pra criar a Release e fazer upload dos .exe
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install Inno Setup
+        # Chocolatey vem pré-instalado no windows-latest. Inno Setup v6 cobre tudo
+        # que o installer.iss usa (Pascal Code, CustomMessages, etc.)
+        run: choco install innosetup --no-progress --yes
+
+      - name: Prepare asset nssm.exe (if missing)
+        shell: pwsh
+        run: |
+          if (!(Test-Path "server/assets/nssm.exe")) {
+            Invoke-WebRequest -Uri "https://nssm.cc/release/nssm-2.24.zip" -OutFile nssm.zip
+            Expand-Archive nssm.zip -DestinationPath nssm-tmp
+            Copy-Item nssm-tmp/nssm-2.24/win64/nssm.exe -Destination server/assets/nssm.exe
+            Copy-Item nssm-tmp/nssm-2.24/win64/nssm.exe -Destination agent/assets/nssm.exe
+          }
+
+      - name: Prepare asset python-installer.exe (if missing)
+        shell: pwsh
+        run: |
+          if (!(Test-Path "server/assets/python-installer.exe")) {
+            Invoke-WebRequest -Uri "https://www.python.org/ftp/python/3.13.1/python-3.13.1-amd64.exe" `
+              -OutFile "server/assets/python-installer.exe"
+            Copy-Item server/assets/python-installer.exe -Destination agent/assets/python-installer.exe
+          }
+
+      - name: Prepare icon (if missing)
+        shell: pwsh
+        run: |
+          if (!(Test-Path "server/assets/icone.ico")) {
+            python -m pip install Pillow
+            python make_logo.py
+            # make_logo.py gera o .ico — se ele não existir, cria um placeholder
+            if (!(Test-Path "server/assets/icone.ico")) {
+              python -c "from PIL import Image; img = Image.new('RGBA', (256,256), (45,92,74,255)); img.save('server/assets/icone.ico', format='ICO', sizes=[(16,16),(32,32),(48,48),(256,256)])"
+              Copy-Item server/assets/icone.ico -Destination agent/assets/icone.ico
+            }
+          }
+
+      - name: Extract VERSION from app.py
+        shell: pwsh
+        id: ver
+        run: |
+          $v = (Select-String -Path server/app.py -Pattern '^VERSION\s*=\s*"([^"]+)"').Matches.Groups[1].Value
+          echo "VERSION=$v" >> $env:GITHUB_OUTPUT
+          echo "Server version detected: $v"
+
+      - name: Build server installer
+        shell: cmd
+        working-directory: server
+        run: |
+          mkdir output 2>nul
+          "C:\Program Files (x86)\Inno Setup 6\iscc.exe" /DMyAppVersion=${{ steps.ver.outputs.VERSION }} installer.iss
+
+      - name: Build agent installer
+        shell: pwsh
+        working-directory: agent
+        run: |
+          python -m pip install -r requirements.txt --disable-pip-version-check
+          python -m PyInstaller --onefile --name Fms247-Agent --icon assets/icone.ico --console --noconfirm agent.py
+          $agentVer = (Select-String -Path agent.py -Pattern '^VERSION\s*=\s*"([^"]+)"').Matches.Groups[1].Value
+          New-Item -ItemType Directory -Force -Path output | Out-Null
+          & "C:\Program Files (x86)\Inno Setup 6\iscc.exe" "/DMyAppVersion=$agentVer" installer.iss
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            server/output/*.exe
+            agent/output/*.exe
+          body_path: CHANGELOG.md
+          draft: false
+          prerelease: false

@@ -1,0 +1,79 @@
+# ============================================================================
+# Fms247 - arquivos ignorados pelo git
+# ============================================================================
+
+# Dados operacionais - NUNCA commitar
+data/
+server/data/
+agent/data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Credenciais e segredos
+*.secret
+*.key
+*.pem
+*.crt
+*.pfx
+token.dat
+last_event.ts
+last_checkin.ts
+
+# Build artifacts
+output/
+dist/
+build/
+*.egg-info/
+# NAO ignora .exe globalmente - os assets/nssm.exe e assets/python-installer.exe
+# ficam no repo pra build standalone. Apenas ignora builds temporarios:
+server/output/*.exe
+agent/output/*.exe
+agent/dist/*.exe
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+env/
+.venv/
+.Python
+*.so
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# IDEs / editores
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Logs locais de desenvolvimento
+logs/
+*.log
+
+# Arquivos temporários de patch / backup
+*.bak
+*.tmp
+*.orig
+
+# Config local com segredos (se existir)
+config.local.ini
+
+# NOTA sobre os assets:
+# - server/assets/nssm.exe        : NSSM 2.24 (331 KB) - no repo pra build standalone
+# - server/assets/python-installer.exe : Python 3.13 (27 MB) - no repo pra setup offline
+# - server/assets/logo.{png,jpg,svg}   : logo oficial Fms247 - no repo
+# - server/assets/logo-source.png      : fonte de alta res (1254x1254) - no repo
+# - server/assets/icone.ico            : gerado pelo make_logo.py - no repo
+# Mesmos arquivos espelhados em agent/assets/.
+#
+# Se voce fizer fork e usar logo propria, substitua esses arquivos - nao
+# precisa add ao .gitignore porque devem ficar versionados.

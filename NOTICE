@@ -1,0 +1,28 @@
+Fms247
+Copyright 2026 Fms247 Contributors
+
+Este produto inclui software desenvolvido com apoio da comunidade open source.
+
+---
+
+Software de terceiros usado em runtime (não distribuído junto com este repo):
+
+- NSSM (Non-Sucking Service Manager) - https://nssm.cc/
+  Public Domain. Baixe o executável oficial em https://nssm.cc/release/nssm-2.24.zip
+  e coloque em servidor/assets/nssm.exe e agente/assets/nssm.exe
+  antes de rodar o build.
+
+- Python - https://python.org/
+  PSF License
+
+Bibliotecas Python (ver requirements.txt):
+
+- fastapi (MIT)             - https://github.com/tiangolo/fastapi
+- uvicorn (BSD)             - https://github.com/encode/uvicorn
+- bcrypt (Apache 2.0)       - https://github.com/pyca/bcrypt
+- pywin32 (PSF)             - https://github.com/mhammond/pywin32
+- WMI (MIT)                 - https://github.com/tjguk/wmi
+- ldap3 (LGPLv3)            - https://github.com/cannatag/ldap3
+- qrcode (BSD)              - https://github.com/lincolnloop/python-qrcode
+- psutil (BSD, agente)      - https://github.com/giampaolo/psutil
+- requests (Apache 2.0)     - https://github.com/psf/requests

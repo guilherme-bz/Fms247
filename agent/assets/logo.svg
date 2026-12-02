@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200">
+  <defs>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00d9ff"/><stop offset=".48" stop-color="#0878ff"/><stop offset="1" stop-color="#00c8e8"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16e2f2"/><stop offset="1" stop-color="#0875ff"/>
+    </linearGradient>
+    <linearGradient id="white" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cbd7e8"/>
+    </linearGradient>
+    <radialGradient id="bg">
+      <stop offset="0" stop-color="#08254a"/><stop offset="1" stop-color="#020817"/>
+    </radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="globeClip"><circle cx="600" cy="420" r="310"/></clipPath>
+  </defs>
+
+  <!-- Circular badge -->
+  <circle cx="600" cy="600" r="570" fill="#020611"/>
+  <circle cx="600" cy="600" r="554" fill="url(#bg)" stroke="url(#ring)" stroke-width="24"/>
+  <circle cx="600" cy="600" r="526" fill="none" stroke="#0755b7" stroke-width="5" opacity=".85"/>
+
+  <!-- Network globe -->
+  <circle cx="600" cy="420" r="310" fill="#07366d" opacity=".72" stroke="#087ee9" stroke-width="7"/>
+  <g clip-path="url(#globeClip)" fill="none" stroke="#13c9ff" stroke-width="5" opacity=".85">
+    <ellipse cx="600" cy="420" rx="155" ry="310"/>
+    <ellipse cx="600" cy="420" rx="285" ry="150"/>
+    <path d="M290 420H910 M330 300Q600 400 870 300 M330 540Q600 440 870 540"/>
+    <path d="M365 190Q600 420 835 650 M835 190Q600 420 365 650" opacity=".5"/>
+  </g>
+  <g fill="#13e5ff" filter="url(#glow)">
+    <circle cx="350" cy="350" r="13"/><circle cx="475" cy="205" r="12"/>
+    <circle cx="755" cy="210" r="13"/><circle cx="865" cy="355" r="13"/>
+    <circle cx="820" cy="535" r="12"/><circle cx="380" cy="545" r="12"/>
+  </g>
+
+  <!-- Monitoring screen -->
+  <rect x="360" y="330" width="480" height="285" rx="28" fill="#06152b" stroke="url(#white)" stroke-width="17"/>
+  <rect x="382" y="352" width="436" height="241" rx="12" fill="#031329"/>
+  <path d="M410 485H470L505 440L550 530L600 395L645 500L685 460L725 485H770"
+        fill="none" stroke="#20e58b" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="760" cy="440" r="42" fill="#16d96b"/>
+  <path d="M739 440L754 455L783 423" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M555 616V645H645V616" fill="none" stroke="#d9e5f5" stroke-width="17" stroke-linecap="round"/>
+  <path d="M505 650H695" stroke="#d9e5f5" stroke-width="17" stroke-linecap="round"/>
+
+  <!-- Wordmark -->
+  <text x="600" y="785" text-anchor="middle" font-family="Arial, Helvetica, sans-serif"
+        font-size="190" font-weight="800" font-style="italic" letter-spacing="-10">
+    <tspan fill="url(#white)">Fms</tspan><tspan fill="url(#blue)">247</tspan>
+  </text>
+
+  <!-- Router / device -->
+  <g transform="translate(600 900)">
+    <path d="M-75 -35V-82 M75 -35V-82" stroke="#e8f4ff" stroke-width="12" stroke-linecap="round"/>
+    <rect x="-130" y="-35" width="260" height="82" rx="20" fill="#071a32" stroke="#dceaff" stroke-width="12"/>
+    <circle cx="-55" cy="6" r="10" fill="#17df75"/>
+    <circle cx="0" cy="6" r="10" fill="#17df75"/>
+    <circle cx="55" cy="6" r="10" fill="#12d8f2"/>
+    <path d="M-390 5H-155 M155 5H390" stroke="url(#blue)" stroke-width="8" stroke-linecap="round"/>
+  </g>
+
+  <!-- Small 24/7 monitoring accent -->
+  <text x="600" y="1030" text-anchor="middle" font-family="Arial, Helvetica, sans-serif"
+        font-size="36" font-weight="700" letter-spacing="8" fill="#9fc9ee">NETWORK MONITORING</text>
+</svg>

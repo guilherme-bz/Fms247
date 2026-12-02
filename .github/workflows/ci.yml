@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  syntax-check:
+    name: Syntax check (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Compile server Python files
+        run: |
+          python -m py_compile server/app.py
+          python -m py_compile server/labels.py
+          python -m py_compile server/dashboard_html.py
+          python -m py_compile server/host_html.py
+          python -m py_compile server/mac_vendor.py
+          python -m py_compile server/database.py
+          python -m py_compile server/crypto.py
+          python -m py_compile server/scanner.py
+          python -m py_compile server/wmi_probe.py
+          python -m py_compile server/ldap_probe.py
+          python -m py_compile server/retention.py
+
+      - name: Compile agent Python files
+        run: |
+          python -m py_compile agent/agent.py
+
+      - name: Check for sensitive data patterns
+        run: |
+          # Fail se houver IP privado real, senha hardcoded, etc
+          if grep -rE "password\s*=\s*['\"][^'\"]{3,}['\"]" --include='*.py' server/ agent/ | \
+             grep -v "password_hash" | grep -v "body\.get" | grep -v "bcrypt" | grep -v "password=" | grep -v "'password'"; then
+            echo "Possível senha hardcoded encontrada acima"
+            exit 1
+          fi
+          echo "OK - sem senhas hardcoded óbvias"

@@ -1,0 +1,7 @@
+# Fms247 Agent - dependencias
+# Versoes minimas, permite upgrade - evita o problema que teve com
+# pyinstaller==6.10.0 nao ter suporte a Python 3.14 (so a partir da 6.15).
+
+psutil>=6.0.0
+requests>=2.32.3
+pyinstaller>=6.15.0
